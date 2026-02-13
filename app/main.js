@@ -54,8 +54,9 @@ async function main() {
   var toolCalls = response.choices[0].message.tool_calls;
   if (toolCalls && toolCalls.length > 0) {
     toolCalls.forEach((call, index) => {
-      if (call.name === "Read") {
-        const filePath = call.arguments.file_path;
+      var callFunction = call.function;
+      if (callFunction.name === "Read") {
+        const filePath = callFunction.arguments.file_path;
         const fs = require("fs");
         try {
           const fileContents = fs.readFileSync(filePath, "utf8");
