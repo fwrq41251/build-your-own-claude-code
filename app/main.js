@@ -37,6 +37,27 @@ async function main() {
         },
       },
     },
+    {
+      type: "function",
+      function: {
+        name: "Write",
+        description: "Write content to a file",
+        parameters: {
+          type: "object",
+          required: ["file_path", "content"],
+          properties: {
+            file_path: {
+              type: "string",
+              description: "The path of the file to write to",
+            },
+            content: {
+              type: "string",
+              description: "The content to write to the file",
+            },
+          },
+        },
+      },
+    },
   ];
 
   const messages = [{ role: "user", content: prompt }];
@@ -71,6 +92,16 @@ async function main() {
           result = fs.readFileSync(filePath, "utf8");
         } catch (err) {
           result = `Error reading file: ${err.message}`;
+        }
+      } else if (fn.name === "Write") {
+        const args = JSON.parse(fn.arguments);
+        const filePath = args.file_path;
+        const content = args.content;
+        try {
+          fs.writeFileSync(filePath, content, "utf8");
+          result = `Successfully wrote to file: ${filePath}`;
+        } catch (err) {
+          result = `Error writing file: ${err.message}`;
         }
       } else {
         result = `Unknown tool: ${fn.name}`;
