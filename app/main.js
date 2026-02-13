@@ -1,5 +1,5 @@
-import OpenAI from "openai";
 import fs from "fs";
+import OpenAI from "openai";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -60,7 +60,7 @@ async function main() {
         const filePath = JSON.parse(callFunction.arguments).file_path;
         try {
           const fileContents = fs.readFileSync(filePath, "utf8");
-          console.log(`  File Contents: ${fileContents}`);
+          console.log(`${fileContents}`);
         } catch (err) {
           console.log(`  Error reading file: ${err.message}`);
         }
