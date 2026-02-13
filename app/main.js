@@ -58,6 +58,23 @@ async function main() {
         },
       },
     },
+    {
+      type: "function",
+      function: {
+        name: "Bash",
+        description: "Execute a shell command",
+        parameters: {
+          type: "object",
+          required: ["command"],
+          properties: {
+            command: {
+              type: "string",
+              description: "The command to execute",
+            },
+          },
+        },
+      },
+    },
   ];
 
   const messages = [{ role: "user", content: prompt }];
@@ -102,6 +119,14 @@ async function main() {
           result = `Successfully wrote to file: ${filePath}`;
         } catch (err) {
           result = `Error writing file: ${err.message}`;
+        }
+      } else if (fn.name === "Bash") {
+        const command = JSON.parse(fn.arguments).command;
+        try {
+          const execSync = require("child_process").execSync;
+          result = execSync(command, { encoding: "utf8" });
+        } catch (err) {
+          result = `Error executing command: ${err.message}`;
         }
       } else {
         result = `Unknown tool: ${fn.name}`;
