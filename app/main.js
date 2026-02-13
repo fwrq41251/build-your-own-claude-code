@@ -49,8 +49,23 @@ async function main() {
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
-  // TODO: Uncomment the lines below to pass the first stage
   console.log(response.choices[0].message.content);
+
+  var toolCalls = response.choices[0].message.tool_calls;
+  if (toolCalls && toolCalls.length > 0) {
+    toolCalls.forEach((call, index) => {
+      if (call.name === "Read") {
+        const filePath = call.arguments.file_path;
+        const fs = require("fs");
+        try {
+          const fileContents = fs.readFileSync(filePath, "utf8");
+          console.log(`  File Contents: ${fileContents}`);
+        } catch (err) {
+          console.log(`  Error reading file: ${err.message}`);
+        }
+      }
+    });
+  }
 }
 
 main();
