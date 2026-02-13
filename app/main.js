@@ -50,7 +50,9 @@ async function main() {
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
-  console.log(response.choices[0].message.content);
+  if (response.choices[0].message.content) {
+    console.log(response.choices[0].message.content);
+  }
 
   var toolCalls = response.choices[0].message.tool_calls;
   if (toolCalls && toolCalls.length > 0) {
