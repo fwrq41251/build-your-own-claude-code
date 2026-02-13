@@ -1,4 +1,5 @@
 import fs from "fs";
+import { execSync } from "child_process";
 import OpenAI from "openai";
 
 async function main() {
@@ -123,10 +124,9 @@ async function main() {
       } else if (fn.name === "Bash") {
         const command = JSON.parse(fn.arguments).command;
         try {
-          const execSync = require("child_process").execSync;
-          result = execSync(command, { encoding: "utf8" });
+          result = execSync(command, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
         } catch (err) {
-          result = `Error executing command: ${err.message}`;
+          result = err.stdout || err.stderr || err.message;
         }
       } else {
         result = `Unknown tool: ${fn.name}`;
