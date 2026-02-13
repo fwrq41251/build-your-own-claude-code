@@ -19,55 +19,68 @@ async function main() {
     baseURL: baseURL,
   });
 
-  const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
-    messages: [{ role: "user", content: prompt }],
-    tools: [
-      {
-        type: "function",
-        function: {
-          name: "Read",
-          description: "Read and return the contents of a file",
-          parameters: {
-            type: "object",
-            properties: {
-              file_path: {
-                type: "string",
-                description: "The path to the file to read",
-              },
+  const tools = [
+    {
+      type: "function",
+      function: {
+        name: "Read",
+        description: "Read and return the contents of a file",
+        parameters: {
+          type: "object",
+          properties: {
+            file_path: {
+              type: "string",
+              description: "The path to the file to read",
             },
-            required: ["file_path"],
           },
+          required: ["file_path"],
         },
       },
-    ],
-  });
+    },
+  ];
 
-  if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
+  const messages = [{ role: "user", content: prompt }];
 
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
-
-  if (response.choices[0].message.content) {
-    console.log(response.choices[0].message.content);
-  }
-
-  var toolCalls = response.choices[0].message.tool_calls;
-  if (toolCalls && toolCalls.length > 0) {
-    toolCalls.forEach((call, index) => {
-      var callFunction = call.function;
-      if (callFunction.name === "Read") {
-        const filePath = JSON.parse(callFunction.arguments).file_path;
-        try {
-          const fileContents = fs.readFileSync(filePath, "utf8");
-          console.log(`${fileContents}`);
-        } catch (err) {
-          console.log(`  Error reading file: ${err.message}`);
-        }
-      }
+  while (true) {
+    const response = await client.chat.completions.create({
+      model: "anthropic/claude-haiku-4.5",
+      messages,
+      tools,
     });
+
+    const choice = response.choices[0];
+    const message = choice.message;
+    messages.push(message);
+
+    const toolCalls = message.tool_calls;
+    if (!toolCalls || toolCalls.length === 0) {
+      // No tool calls — print final response and exit
+      if (message.content) {
+        console.log(message.content);
+      }
+      break;
+    }
+
+    // Execute each tool call and append results
+    for (const call of toolCalls) {
+      const fn = call.function;
+      let result;
+      if (fn.name === "Read") {
+        const filePath = JSON.parse(fn.arguments).file_path;
+        try {
+          result = fs.readFileSync(filePath, "utf8");
+        } catch (err) {
+          result = `Error reading file: ${err.message}`;
+        }
+      } else {
+        result = `Unknown tool: ${fn.name}`;
+      }
+      messages.push({
+        role: "tool",
+        tool_call_id: call.id,
+        content: result,
+      });
+    }
   }
 }
 
