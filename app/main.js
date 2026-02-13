@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import fs from "fs";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -57,7 +58,6 @@ async function main() {
       var callFunction = call.function;
       if (callFunction.name === "Read") {
         const filePath = callFunction.arguments.file_path;
-        const fs = require("fs");
         try {
           const fileContents = fs.readFileSync(filePath, "utf8");
           console.log(`  File Contents: ${fileContents}`);
