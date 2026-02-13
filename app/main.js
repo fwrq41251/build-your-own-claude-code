@@ -57,7 +57,7 @@ async function main() {
     toolCalls.forEach((call, index) => {
       var callFunction = call.function;
       if (callFunction.name === "Read") {
-        const filePath = callFunction.arguments.file_path;
+        const filePath = JSON.parse(callFunction.arguments).file_path;
         try {
           const fileContents = fs.readFileSync(filePath, "utf8");
           console.log(`  File Contents: ${fileContents}`);
